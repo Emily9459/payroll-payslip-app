@@ -1,6 +1,16 @@
 'use strict';
 
-const HIDDEN_HEADERS = new Set(['邮箱', '邮箱地址', '电子邮箱', '企业邮箱', 'email', 'mail']);
+const HIDDEN_HEADERS = new Set([
+  '序号',
+  '邮箱',
+  '邮箱地址',
+  '电子邮箱',
+  '企业邮箱',
+  'email',
+  'mail',
+  '工资方案',
+  '人员核算状态',
+]);
 
 function buildPayslipEmail(payslip, options = {}) {
   return {
@@ -20,11 +30,17 @@ function renderPayslipText(payslip) {
     '',
     '工资明细',
     ...Object.entries(payslip.fields || {})
-      .filter(([header, value]) => !HIDDEN_HEADERS.has(String(header || '').trim()) && String(value || '').trim())
+      .filter(([header, value]) => shouldShowField(header, value))
       .map(([header, value]) => `${header}：${value}`),
     '',
     '如有疑问，请联系财务。',
   ].join('\n');
+}
+
+function shouldShowField(header, value) {
+  const key = String(header || '').trim();
+  if (!key || HIDDEN_HEADERS.has(key)) return false;
+  return String(value || '').trim() !== '';
 }
 
 function publicPayslip(payslip) {
