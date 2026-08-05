@@ -45,7 +45,7 @@ async function exchangeCodeForUser(code, env = process.env) {
   if (!tokenResponse.ok || tokenResult.code !== 0) {
     throw new Error(tokenResult.msg || '获取飞书 user_access_token 失败');
   }
-  const accessToken = tokenResult.data?.access_token;
+  const accessToken = tokenResult.access_token || tokenResult.data?.access_token;
   if (!accessToken) throw new Error('飞书没有返回 user_access_token');
 
   const userResponse = await fetch('https://open.feishu.cn/open-apis/authen/v1/user_info', {
