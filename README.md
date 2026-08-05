@@ -79,6 +79,9 @@ PAYROLL_FINANCE_EMAIL=财务企业邮箱
 SMTP_USER=财务企业邮箱
 SMTP_PASS=财务邮箱 SMTP 授权码
 MAIL_FROM_EMAIL=财务企业邮箱
+PAYROLL_SEND_DELAY_MS=2000
 ```
+
+`PAYROLL_SEND_DELAY_MS=2000` 表示每封工资条之间间隔 2 秒发送，避免短时间内触发企业邮箱频率限制。
 
 Render 免费版会休眠，第一次打开可能需要等待约一分钟。上传文件和发送记录只作为临时数据使用，不作为长期工资档案保存。

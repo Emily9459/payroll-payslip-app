@@ -22,6 +22,7 @@ const app = express();
 const sessions = new Map();
 const SESSION_COOKIE = 'payroll_session';
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+const DEFAULT_SEND_DELAY_MS = 2000;
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '25mb' }));
@@ -144,7 +145,7 @@ app.post('/api/imports/:id/send', requireSession, async (req, res) => {
     return data;
   });
 
-  for (const payslip of record.payslips) {
+  for (const [index, payslip] of record.payslips.entries()) {
     const message = buildPayslipEmail(payslip, {
       fromName: process.env.MAIL_FROM_NAME || '财务部',
       fromEmail: process.env.MAIL_FROM_EMAIL || process.env.SMTP_USER,
@@ -167,6 +168,9 @@ app.post('/api/imports/:id/send', requireSession, async (req, res) => {
       data.sendJobs[job.id] = { ...job };
       return data;
     });
+    if (index < record.payslips.length - 1) {
+      await delay(getSendDelayMs());
+    }
   }
 
   job.status = job.failed > 0 ? 'finished_with_errors' : 'finished';
@@ -272,6 +276,16 @@ function publicSendJob(job) {
     finishedAt: job.finishedAt || '',
     results: job.results || [],
   };
+}
+
+function getSendDelayMs() {
+  const value = Number(process.env.PAYROLL_SEND_DELAY_MS || DEFAULT_SEND_DELAY_MS);
+  if (!Number.isFinite(value)) return DEFAULT_SEND_DELAY_MS;
+  return Math.max(0, Math.min(value, 30000));
+}
+
+function delay(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
 }
 
 function readCookie(header, name) {
