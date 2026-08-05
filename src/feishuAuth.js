@@ -43,10 +43,12 @@ async function exchangeCodeForUser(code, env = process.env) {
   });
   const tokenResult = await tokenResponse.json();
   if (!tokenResponse.ok || tokenResult.code !== 0) {
-    throw new Error(tokenResult.msg || '获取飞书 user_access_token 失败');
+    throw new Error(tokenResult.error_description || tokenResult.msg || tokenResult.error || '获取飞书 user_access_token 失败');
   }
-  const accessToken = tokenResult.access_token || tokenResult.data?.access_token;
-  if (!accessToken) throw new Error('飞书没有返回 user_access_token');
+  const accessToken = getUserAccessToken(tokenResult);
+  if (!accessToken) {
+    throw new Error(`飞书没有返回 user_access_token（返回字段：${describeResponseKeys(tokenResult)}）`);
+  }
 
   const userResponse = await fetch('https://open.feishu.cn/open-apis/authen/v1/user_info', {
     headers: {
@@ -59,6 +61,22 @@ async function exchangeCodeForUser(code, env = process.env) {
     throw new Error(userResult.msg || '获取飞书用户信息失败');
   }
   return normalizeFeishuUser(userResult.data || {});
+}
+
+function getUserAccessToken(tokenResult = {}) {
+  return tokenResult.access_token
+    || tokenResult.user_access_token
+    || tokenResult.data?.access_token
+    || tokenResult.data?.user_access_token
+    || '';
+}
+
+function describeResponseKeys(value) {
+  const topKeys = Object.keys(value || {});
+  const dataKeys = value && value.data && typeof value.data === 'object'
+    ? Object.keys(value.data).map(key => `data.${key}`)
+    : [];
+  return [...topKeys, ...dataKeys].filter(Boolean).join(', ') || '空响应';
 }
 
 function normalizeFeishuUser(user) {
@@ -81,6 +99,7 @@ function assertFinanceUser(user, env = process.env) {
   const saved = store.financeIdentity || {};
   const allowedEmail = String(env.PAYROLL_FINANCE_EMAIL || '').trim().toLowerCase();
   const allowedPhone = normalizePhone(env.PAYROLL_FINANCE_PHONE || '');
+  const allowedIds = parseAllowedIds(env.PAYROLL_FINANCE_FEISHU_IDS || env.PAYROLL_FINANCE_FEISHU_ID || '');
   const userEmail = String(user.email || '').trim().toLowerCase();
   const userPhone = normalizePhone(user.mobile || '');
 
@@ -92,6 +111,7 @@ function assertFinanceUser(user, env = process.env) {
   const matchesProvidedIdentity = Boolean(
     (allowedEmail && userEmail && allowedEmail === userEmail)
     || (allowedPhone && userPhone && allowedPhone === userPhone)
+    || idSetHasAny(allowedIds, user.openId, user.userId, user.unionId)
   );
 
   if (!matchesSavedId && !matchesProvidedIdentity) {
@@ -113,6 +133,19 @@ function assertFinanceUser(user, env = process.env) {
       return data;
     });
   }
+}
+
+function parseAllowedIds(value) {
+  return new Set(
+    String(value || '')
+      .split(/[,\n;，；\s]+/)
+      .map(item => item.trim())
+      .filter(Boolean),
+  );
+}
+
+function idSetHasAny(set, ...values) {
+  return values.some(value => value && set.has(String(value).trim()));
 }
 
 module.exports = {
