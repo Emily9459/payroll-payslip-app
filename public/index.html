@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>工资条发送</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">财务专用</div>
+        <h1>工资条发送</h1>
+      </div>
+      <div class="session" id="sessionBox"></div>
+    </header>
+
+    <section class="login-panel" id="loginPanel">
+      <h2>请先登录</h2>
+      <p>只有已授权的财务账号可以进入。开发阶段如未配置飞书，会使用本地白名单登录。</p>
+      <a class="primary-link" href="/auth/feishu/start">飞书免密登录</a>
+    </section>
+
+    <section class="workspace" id="workspace" hidden>
+      <div class="notice" id="smtpNotice"></div>
+
+      <form class="card upload-grid" id="uploadForm">
+        <div class="field">
+          <label for="periodInput">工资月份</label>
+          <input id="periodInput" name="period" placeholder="例如：2026年8月" required>
+        </div>
+        <div class="field">
+          <label for="addressBookFile">邮箱表</label>
+          <input id="addressBookFile" name="addressBook" type="file" accept=".xlsx,.xls" required>
+          <small>需要包含：姓名、邮箱</small>
+        </div>
+        <div class="field">
+          <label for="payrollFile">工资表</label>
+          <input id="payrollFile" name="payroll" type="file" accept=".xlsx,.xls" required>
+          <small>需要包含：姓名、工资月份或上方填写工资月份</small>
+        </div>
+        <button class="primary-button" type="submit" id="importButton">上传并检查</button>
+      </form>
+
+      <section id="importResult" hidden>
+        <div class="stats">
+          <div><strong id="statContacts">0</strong><span>邮箱人数</span></div>
+          <div><strong id="statRows">0</strong><span>工资行数</span></div>
+          <div><strong id="statSendable">0</strong><span>可发送</span></div>
+          <div><strong id="statErrors">0</strong><span>异常</span></div>
+        </div>
+
+        <div class="two-column">
+          <div class="card">
+            <div class="card-header">
+              <h2>工资条名单</h2>
+              <button class="secondary-button" id="sendButton" type="button">确认发送</button>
+            </div>
+            <div class="list" id="payslipList"></div>
+          </div>
+
+          <div class="card">
+            <h2>预览</h2>
+            <pre class="preview" id="previewBox">请选择一个人预览工资条。</pre>
+          </div>
+        </div>
+
+        <div class="card" id="errorCard" hidden>
+          <h2>异常明细</h2>
+          <div class="error-list" id="errorList"></div>
+        </div>
+      </section>
+
+      <section class="card" id="sendResult" hidden>
+        <div class="card-header">
+          <h2>发送结果</h2>
+          <a id="reportLink" class="secondary-link" href="#">下载报告</a>
+        </div>
+        <div class="send-summary" id="sendSummary"></div>
+        <div class="result-list" id="resultList"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

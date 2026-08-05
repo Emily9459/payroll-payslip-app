@@ -1,0 +1,20 @@
+{
+  "name": "payroll-payslip-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "独立工资条发送应用",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/feishuAuth.js && node --check src/mailer.js && node --check src/payrollParser.js && node --check src/payslipRenderer.js && node --check src/store.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.18.2",
+    "xlsx": "^0.18.5"
+  }
+}

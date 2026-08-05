@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: payroll-payslip-app
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: ALLOW_LOCAL_LOGIN
+        value: "false"
+      - key: FEISHU_SCOPE
+        value: contact:user.base:readonly contact:user.email:readonly contact:user.phone:readonly contact:user.employee_id:readonly
+      - key: SMTP_HOST
+        value: smtp.qiye.aliyun.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_SECURE
+        value: "true"
+      - key: MAIL_FROM_NAME
+        value: 财务部
+      - key: BASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: FEISHU_APP_ID
+        sync: false
+      - key: FEISHU_APP_SECRET
+        sync: false
+      - key: PAYROLL_FINANCE_NAME
+        sync: false
+      - key: PAYROLL_FINANCE_PHONE
+        sync: false
+      - key: PAYROLL_FINANCE_EMAIL
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM_EMAIL
+        sync: false
